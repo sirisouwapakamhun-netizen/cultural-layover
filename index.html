@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layover Booking Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel app: one question, then pictures of where you can go
+   IDEA a travel brochure in your pocket: type your flight, flip through the places that fit your time
+   PICTURE large photo cards of each place (illustrated stand-ins until real photos are added)
+   COLOUR white ground, temple vermilion lead, near-black ink, marigold gold accent
+   TYPE Prompt 700 display + IBM Plex Sans Thai text
+   LAYOUT laptop: phone-width app left, short Thai demo notes right; phone: app first, notes below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a120e);--ink:light-dark(#4a2c25,#f6e9df);--mute:light-dark(#7d5d53,#c9ada0);--red:light-dark(#c9500f,#ff9152);--redink:light-dark(#ffffff,#1f0f06);--tint:light-dark(#feeae0,#33201a);--gold:light-dark(#b86e06,#f0a63a);--ok:light-dark(#1d7a4c,#5fd39a);--line:light-dark(#f3d6c6,#4a342b);--card:light-dark(#ffffff,#24180f);--page:light-dark(#fff8f2,#120c09);--grad:linear-gradient(100deg,#e2731f,#c94a0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Prompt,"IBM Plex Sans Thai",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.scr h2,.notes h2{color:var(--red)}
+.top{background:var(--grad);color:#fff;padding:16px max(5vw,16px)}
+.top h1{font-size:clamp(22px,3vw,30px)}
+.top p{margin:4px 0 0;opacity:.9;font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:clamp(20px,4vw,48px);max-width:1120px;margin:0 auto;padding:28px max(5vw,16px) 48px;align-items:start}
+.phone{position:relative;background:#141110;padding:12px;border-radius:58px;box-shadow:0 0 0 2px #3a3330,0 30px 60px -30px rgb(0 0 0/.55);width:400px;justify-self:center;position:sticky;top:20px}
+.screen{background:var(--bg);border-radius:46px;overflow:hidden;height:min(800px,calc(100vh - 48px));display:flex;flex-direction:column;position:relative}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:118px;height:34px;border-radius:20px;background:#000;z-index:3}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--ink);opacity:.85;z-index:3}
+.sb .ic{display:flex;gap:6px;align-items:center}.sb svg{display:block}
+.body{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.body::-webkit-scrollbar{display:none}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:17px 30px 8px 36px;font:600 16px Prompt,sans-serif;flex:none;min-height:52px}
+.scr{padding:6px 18px 40px}
+.scr h2{font-size:30px;margin:12px 0 8px}
+.lead{color:var(--mute);margin:0 0 16px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font:16px "IBM Plex Sans Thai",sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:48px}
+input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 45%,transparent);outline-offset:2px}
+.big{font:700 28px Prompt,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:center}
+button{font:600 16px "IBM Plex Sans Thai",sans-serif;min-height:48px;border-radius:12px;border:0;cursor:pointer}
+.go{width:100%;background:var(--red);color:var(--redink);margin-top:16px}
+.go:hover{filter:brightness(1.08)}
+.ghost{background:transparent;color:var(--red);padding:0 4px;min-height:44px}
+.sec{width:100%;background:var(--tint);color:var(--ink);margin-top:10px}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+.hero{border-radius:20px;overflow:hidden;margin:4px 0 14px}
+.hero svg,.ph svg{display:block;width:100%;height:100%}
+.hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.credit{font-size:12px;color:var(--mute);margin-top:14px}
+.mail{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;margin:14px 0;background:var(--card)}
+.mh{background:var(--tint);padding:10px 14px;display:flex;flex-direction:column;font-size:15px}
+.mh span{font-size:13px;color:var(--mute)}
+.mb{padding:12px 14px;font-size:15px;text-align:center}
+.mb p{margin:0 0 10px}
+.mpic img,.mpic svg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.sum{background:var(--grad);color:#fff;border-radius:18px;padding:14px 18px;margin-bottom:16px}
+.sum b{font:700 30px/1.1 Prompt,sans-serif;display:block;white-space:nowrap}
+.place{background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:16px}
+.place:hover{border-color:var(--red)}
+.ph{position:relative;aspect-ratio:16/9;background:var(--tint)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.when{position:absolute;left:10px;top:10px;background:rgb(255 255 255/.94);color:#1c1917;font:600 14px Prompt,sans-serif;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.pin{position:absolute;right:10px;top:10px;background:var(--grad);color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.pb{padding:4px 16px 16px}
+.ptop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:14px 16px 10px}
+.ptop p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.ptop .pin{position:static;flex:none}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px;scrollbar-width:none;scroll-padding:0 16px}
+.gal::-webkit-scrollbar{display:none}
+.gal.wide{padding:0;scroll-padding:0;margin-top:6px}
+.sl{flex:0 0 88%;scroll-snap-align:start;margin:0;min-width:0}
+.gal.wide .sl{flex-basis:100%}
+.sl .ph{border-radius:14px;overflow:hidden}
+.sl figcaption{display:flex;justify-content:space-between;gap:8px;padding:8px 2px 0;font-size:15px}
+.sl figcaption span{color:var(--mute);white-space:nowrap;font-size:14px}
+.gnav{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 0}
+.gnav .hint{margin:0}
+.arr{background:var(--tint);color:var(--ink);width:44px;font-size:24px;line-height:1;padding:0}
+.opts{display:grid;gap:8px}
+.opts button{background:var(--page);color:var(--ink);border:1.5px solid var(--line);text-align:left;padding:10px 14px;font-weight:500}
+.opts button[aria-pressed=true]{border-color:var(--red);background:var(--tint);font-weight:600}
+.pb h3{font-size:21px}
+.pb p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.free{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--ok)}
+.none{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15px;margin:10px 0}
+.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:600}
+.box{border-radius:16px;background:var(--tint);padding:14px 16px;margin:14px 0}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;background:var(--page);color:var(--ink);border:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{border-color:var(--red);background:var(--tint)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px;font-weight:400}
+.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--red)}
+.qr{width:160px;height:160px;margin:8px auto;display:block;background:#fff;border-radius:12px;padding:10px}
+.code{text-align:center;font:700 20px Prompt,sans-serif;letter-spacing:.06em}
+.toast{font-size:13px;color:var(--mute);min-height:20px;margin-top:6px}
+.notes{font-size:15px}
+.notes h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+.notes h3{font-size:18px;margin:20px 0 8px}
+.notes ul{padding-left:20px;margin:6px 0}
+.demo{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px}
+.demo label{margin-top:0}
+.ft{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;font-size:14px}
+.ft b,.ft span{white-space:nowrap}
+.small{font-size:13px;color:var(--mute)}
+.lg{display:flex;justify-content:flex-end;gap:6px;padding:0 18px}
+.lg button{min-height:36px;padding:0 12px;font-size:14px;background:var(--tint);color:var(--ink);border:1.5px solid transparent}
+.lg button[aria-pressed=true]{border-color:var(--red);font-weight:700}
+.pre{display:grid;gap:8px}
+.pre button{background:var(--tint);color:var(--ink);text-align:left;padding:8px 14px;font-weight:500;font-size:15px}
+.pre button b{display:block;font-weight:600}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{position:relative;top:0}}
+/* real phone: the page becomes the app itself */
+@media(max-width:600px){.top,.notes,.sb,.island,.home{display:none}.wrap{display:block;padding:0}.phone{width:auto;justify-self:stretch;padding:0;border-radius:0;box-shadow:none;background:var(--bg)}.screen{border-radius:0;height:auto;display:block}.body{overflow:visible}.lg{padding-top:max(10px,env(safe-area-inset-top))}.scr{padding-bottom:max(40px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:no-preference){.scr{animation:in .25s ease-out}@keyframes in{from{opacity:.3;transform:translateY(6px)}}}
+/* app only: phone width column on any screen */
+.wrap{display:block;max-width:none;padding:0}
+.phone{position:static;width:100%;max-width:440px;margin:0 auto;padding:0;border-radius:0;box-shadow:none;background:var(--bg);min-height:100vh}
+.screen{border-radius:0;height:auto;display:block}.body{overflow:visible}
+.lg{padding-top:max(12px,env(safe-area-inset-top))}.scr{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+@media(min-width:600px){.phone{box-shadow:0 0 0 1px var(--line)}}
+.slots{display:flex;flex-wrap:wrap;gap:8px}.slots button{flex:1 1 40%;min-height:44px;background:var(--tint);color:var(--ink);border:1.5px solid transparent;font-weight:600}.slots button[aria-pressed=true]{border-color:var(--red);background:var(--card)}
+.acts{display:grid;gap:8px}.act{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;margin:0;font-weight:400}
+.act:has(input:checked){border-color:var(--red);background:var(--tint)}.act input,.chk input{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-height:0;padding:0;margin:0;flex:none;border:2px solid var(--mute);border-radius:7px;background:var(--card);display:grid;place-content:center;cursor:pointer}
+.act input[type=radio]{border-radius:50%}
+.act input[type=radio]:checked{border-color:var(--red);box-shadow:inset 0 0 0 4px var(--card);background:var(--red)}
+.act input[type=checkbox]:checked,.chk input:checked{border-color:var(--red);background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat}
+.act input:focus,.chk input:focus{outline:none}.act input:focus-visible,.chk input:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 45%,transparent);outline-offset:2px}
+.chk input{margin-top:1px}
+.picked{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:var(--card);margin-top:8px}
+.picked img{width:72px;height:54px;object-fit:cover;border-radius:10px;flex:none}.picked b{display:block;line-height:1.3}.picked small{display:block;color:var(--mute);font-size:13px}.picked .st{color:var(--ok);font-weight:600}.picked .wq{color:var(--red);font-weight:600}
+.act img{width:52px;height:40px;object-fit:cover;border-radius:8px;flex:none}.an{flex:1;min-width:0;line-height:1.3}.an b{display:block;font-size:15px}.an small,.cnt small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.cnt{text-align:right;font:700 15px Prompt,system-ui,sans-serif;flex:none;line-height:1.2}.isfull .cnt{color:var(--red)}
+.endbtns{display:grid;gap:10px;margin-top:18px}.endbtns .sec{margin-top:0}.sec.warn{border:1.5px solid var(--red);color:var(--red);background:var(--card)}
+.sec:disabled{opacity:.6;cursor:default}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+<section class="phone" aria-label="Prototype on a phone">
+<div class="screen"><div class="body" id="body"><div class="lg" id="lg"></div>
+<div class="scr" id="app"></div></div></div>
+</section>
+
+</main>
+<script>
+{
+const F={"TG475":{dest:"Sydney",zh:"悉尼",dep:1020},"TG920":{dest:"Frankfurt",zh:"法兰克福",dep:1425},"EK371":{dest:"Dubai",zh:"迪拜",dep:810},"QR833":{dest:"Doha",zh:"多哈",dep:580}};
+const S={lang:"en",full:0,now:795,scr:"home",fno:"",dest:["",""],dep:null,route:null,pass:"",bags:"yes",email:"",gift:false,msg:["",""],why:"",craft:"",cos:false,gift1:true,booked:{}};
+const T=(en,zh)=>S.lang==="zh"?zh:en;
+const H1=[[480,720],[960,1200]];
+const R=[
+{id:1,name:"Thai Culture Anytime",zh:"泰国文化随时体验",place:["Inside the airport","机场内"],inside:true,min:120,dur:["5–15 min","5–15 分钟"],stops:[["garland","Make a Thai garland","制作泰式花环","5–15 min"],["inhaler","Make a Thai herbal inhaler (ya dom)","制作泰式草药鼻吸 (ya dom)","10 min"],["pouch","Fold a scented herbal pouch","制作香草香包","10 min"],["sweets","Taste Thai sweets","品尝泰式甜点","5 min"],["costume","Photo in Thai costume","穿泰服拍照","550 THB"]]},
+{id:2,name:"Local Thai Life",zh:"泰国在地生活",place:["Lat Krabang · Hua Takhe Old Market","拉甲邦 · 华塔克老市场"],s:540,e:720,meet:525,min:360,cap:6,booked:2,dur:["3 hours","3 小时"],stops:[["temple","A local temple in Lat Krabang","拉甲邦当地寺庙","09:20–10:00"],["huatakhe","Hua Takhe Old Market","华塔克老市场","10:15–11:00"],["canal","Life by the canal","运河边的生活","10:15–11:00"],["thaifood","Taste Thai food","品尝泰国菜","10:15–11:00"]]},
+{id:3,name:"Bangkok Heritage & Thai Taste",zh:"曼谷古迹与泰式风味",place:["Wat Pho · Tha Tien","卧佛寺 · 塔田"],s:480,e:780,meet:465,min:540,cap:6,booked:6,dur:["5 hours","5 小时"],stops:[["buddha","The Reclining Buddha, Wat Pho","卧佛寺卧佛","09:15–10:15"],["chedi","The great chedis of Wat Pho","卧佛寺大佛塔","09:15–10:15"],["oldtown","Old Tha Tien quarter","塔田老街区","10:30–11:15"],["snacks","Thai snacks","泰式小吃","11:15–11:45"]]},
+{id:4,name:"Thai Market & Street Food",zh:"泰国市场与街头美食",place:["Local market · by van","当地市场 · 面包车接送"],s:900,e:1080,meet:885,min:360,cap:6,booked:4,dur:["3 hours","3 小时"],stops:[["oldmarket","Walk a local market","逛当地市场","15:20–16:00"],["crafts","Browse handmade crafts","挑选手工艺品","15:20–16:00"],["kanomkrok","Street food and Thai desserts","街头美食与泰式甜点","16:00–16:45"],["bags","Pick a souvenir","挑选纪念品","16:45–17:00"],["evening","Evening market stalls","傍晚市集摊位","16:45–17:00"]]}];
+const VF=[["Australia","澳大利亚"],["China","中国"],["France","法国"],["Germany","德国"],["Japan","日本"],["Singapore","新加坡"],["United Kingdom","英国"],["United States","美国"]],VR=[["Bangladesh","孟加拉国"],["Nigeria","尼日利亚"],["Pakistan","巴基斯坦"]];
+const BUF=180,IMM=60,BAG=45;
+const app=document.getElementById("app"),$=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const dur=m=>{const h=Math.floor(m/60),n=m%60;return T(h+" h"+(n?" "+n+" min":""),h+" 小时"+(n?" "+n+" 分钟":""))};
+const L=a=>S.lang==="zh"?a[1]:a[0];
+const nm=r=>S.lang==="zh"?r.zh:r.name;
+const dst=()=>L(S.dest);
+const img=(k,l)=>`<img src="photos/${k}.jpg" alt="${esc(l)}" loading="lazy">`;
+function r1(){for(const[a,b]of H1){if(S.now>=a&&S.now<b)return{open:true,until:b};if(a>S.now&&a<S.dep-60)return{open:false,at:a}}return null}
+const bagFit=r=>r.s-S.now>=IMM+BAG;
+const ready=()=>t(S.now+IMM+BAG);
+const sts=r=>r.cap-r.booked;
+const CAP={garland:8,inhaler:8,pouch:8,sweets:12,costume:4},NOW={garland:8,inhaler:4,pouch:6,sweets:7,costume:3},QUEUE={garland:2,costume:0};
+const CRAFT=["garland","inhaler","pouch","sweets"];
+const isFull=k=>k!=="costume"&&NOW[k]>=CAP[k];
+const qpos=k=>(QUEUE[k]||0)+1;
+const lastIn=()=>Math.min(1185,S.dep-75);
+function ok(r){const left=S.dep-S.now;if(r.inside)return left>=r.min&&!!r1();return left>=r.min&&r.meet-S.now>=IMM&&r.e<=S.dep-BUF}
+function gal(r,big){return `<div class="gal${big?" wide":""}" tabindex="0" aria-label="${esc(nm(r))}">${r.stops.map(([k,en,zh,w],i)=>`<figure class="sl"><div class="ph">${img(k,T(en,zh))}<span class="when">${i+1} / ${r.stops.length}</span></div><figcaption><b>${T(en,zh)}</b><span>${w}</span></figcaption></figure>`).join("")}</div>
+<div class="gnav"><button type="button" class="arr" data-dir="-1" aria-label="Previous">‹</button><span class="hint">${T("Swipe to see every stop","滑动查看每一站")}</span><button type="button" class="arr" data-dir="1" aria-label="Next">›</button></div>`}
+function r1tag(){const o=r1();return o?(o.open?T("Open now · until "+t(o.until),"正在开放 · 至 "+t(o.until)):T("Opens "+t(o.at),t(o.at)+" 开放")):""}
+function home(){return `<div class="hero">${img("hero","Bangkok")}</div>
+<h2>${T("Got a layover in Bangkok?","在曼谷转机吗？")}</h2><p class="lead">${T("See Thailand for free and be back in time for your flight.","免费体验泰国，并准时回到机场赶上航班。")}</p>
+<form id="f1"><label for="fno" style="text-align:center">${T("Your next flight","您的下一班航班")}</label><input id="fno" class="big" autocomplete="off" placeholder="TG 920" value="${esc(S.fno||"TG 920")}"><div id="man"></div>
+<button class="go" type="submit">${T("Where can I go? →","我可以去哪里？→")}</button></form>
+<p class="hint" style="text-align:center">${T("Lost your Welcome Back gift email?","找不到回访礼物邮件？")} <button class="ghost" id="tb">${T("Send it again","重新发送")}</button></p>`}
+function results(){
+ const left=S.dep-S.now;if(left<=0)return `<h2>${T("That flight has already left","该航班已经起飞")}</h2><button class="go" id="bk">${T("Try another flight","换一个航班")}</button>`;
+ const yes=R.filter(ok),k=R.length-yes.length;
+ return `<button class="ghost" id="bk">${T("← Change flight","← 更换航班")}</button><div class="sum">${T("You have","您还有")}<b>${dur(left)}</b>${T(`Be back at the airport by ${t(S.dep-BUF)} · ${esc(S.fno)} departs ${t(S.dep)}`,`请于 ${t(S.dep-BUF)} 前回到机场 · ${esc(S.fno)} ${t(S.dep)} 起飞`)}</div>
+<h2 style="font-size:24px">${T("You can go to","您可以去")}</h2>
+${yes.length?yes.map(r=>`<article class="place"><div class="ptop"><div><h3>${nm(r)}</h3><p>Route ${r.id} · 📍 ${L(r.place)}</p></div><span class="pin">${r.inside?r1tag():t(r.s)+"–"+t(r.e)}</span></div>${gal(r)}
+<div class="pb"><span class="free">${T("Free","免费")} · ${L(r.dur)}${r.inside?"":" · "+(sts(r)?T(`${r.booked}/${r.cap} booked`,`已约 ${r.booked}/${r.cap}`):T("Full · waitlist open","已满 · 可候补"))}</span>${!S.booked[r.id]&&Object.keys(S.booked).length?`<button class="sec" disabled>${T("You already have a free activity","您已有一项免费活动")}</button>`:S.booked[r.id]?`<button class="go" data-view="${r.id}">✓ ${T("Booked · view →","已预订 · 查看 →")}</button>`:`<button class="go" data-go="${r.id}">${r.inside||sts(r)?T("Book this tour →","预订此行程 →"):T("Join the waitlist →","加入候补 →")}</button>`}</div></article>`).join(""):`<p>${T("Not enough time today. Have a safe flight!","今天时间不够。祝您旅途平安！")}</p>`}
+${k?`<p class="none">${T(k+" more "+(k>1?"tours don't":"tour doesn't")+" fit your time today.","另有 "+k+" 个行程今天时间不合适。")}</p>`:""}`}
+function place(){const r=R.find(x=>x.id===S.route);
+ const top=`<button class="ghost" id="bk">${T("← All places","← 所有地点")}</button><h2>${nm(r)}</h2><p class="lead">Route ${r.id} · 📍 ${L(r.place)}</p>${gal(r,1)}`;
+ if(r.inside){const o=r1(),st=k=>{const x=r.stops.find(y=>y[0]===k);return x};
+  const when=o.open?T("now","现在"):T("at "+t(o.at),t(o.at)+" 开放时");
+  const row=(k,type,name)=>{const[,en,zh,w]=st(k),f=isFull(k);return `<label class="act${f?" isfull":""}"><input type="${type}" name="${name}" value="${k}"${(type==="radio"?S.craft===k:S.cos)?" checked":""}${type==="radio"?" required":""}><img src="photos/${k}.jpg" alt=""><span class="an"><b>${T(en,zh)}</b><small>${w}</small></span><span class="cnt">${k==="costume"?T("550 THB","550 泰铢")+`<small>${T("no booking limit","不限名额")}</small>`:f?T("Full","已满")+`<small>${T("join queue","排队")}</small>`:`${NOW[k]}/${CAP[k]}<small>${o.open?T("now","目前"):T("at "+t(o.at),t(o.at))}</small>`}</span></label>`};
+  return top+`<dl class="facts"><dt>${T("Open","开放时间")}</dt><dd>${T("Daily 08:00–12:00 and 16:00–20:00","每天 08:00–12:00 及 16:00–20:00")}<br><b style="color:var(--red)">${r1tag()}</b><br>${T("No fixed time. Drop in whenever it's open.","无需预约时段，开放期间随时可来。")}</dd><dt>${T("Where","地点")}</dt><dd>${T("Transfer area, follow the Thai Culture signs","转机区，跟随 Thai Culture 指示牌")}</dd></dl>
+<form id="f4"><label>${T("1. Pick one activity (free)","1. 选择一项活动（免费）")}</label><p class="hint" style="margin-top:0">${T(`Numbers show people at each table ${when} / places. Free place at another table when you're there? Our staff can add you.`,`数字表示${when}各桌人数 / 名额。到场时其他桌有空位，工作人员可为您加做一项。`)}</p>
+<div class="acts">${CRAFT.map(k=>row(k,"radio","craft")).join("")}</div>
+<label>${T("2. Add-on (optional)","2. 加购（可选）")}</label><div class="acts">${row("costume","checkbox","cos").replace(/<small>550 THB<\/small>/,`<small>${T("Pay by card at the counter","在柜台刷卡支付")}</small>`)}</div>
+<label for="pp1">${T("3. Your passport","3. 您的护照")}</label><p class="hint" style="margin-top:0">${T("Every passport can join. We use this only for visitor statistics.","所有护照均可参加，仅用于游客统计。")}</p><select id="pp1" required><option value="">${T("Choose a country","选择国家")}</option>${[...VF,...VR].sort((a,b)=>a[0].localeCompare(b[0])).map(c=>`<option value="${c[0]}"${S.pass===c[0]?" selected":""}>${L(c)}</option>`).join("")}</select>
+<label for="em">${T("4. Your email","4. 电子邮箱")}</label><input id="em" type="email" required value="${esc(S.email)}" placeholder="you@example.com">
+<label class="chk"><input type="checkbox" id="g1"${S.gift1?" checked":""}> ${T("Email me a Welcome Back gift after my visit (optional)","体验结束后通过邮件发送回访礼物给我（可选）")}</label>
+<button class="go" type="submit">${T("Save my place →","预留名额 →")}</button></form>`}
+ const all=[...VF,...VR].sort((a,b)=>a[0].localeCompare(b[0]));
+ return top+`<dl class="facts"><dt>${T("Meet","集合")}</dt><dd>${t(r.meet)} · ${T("arrivals hall","入境大厅")}</dd><dt>${T("Tour","行程")}</dt><dd>${t(r.s)}–${t(r.e)} · ${T("back at the airport","返回机场")} ${t(r.e)}</dd><dt>${T("Seats","名额")}</dt><dd>${sts(r)?T(`${r.booked} of ${r.cap} booked · ${sts(r)} left`,`已约 ${r.booked}/${r.cap} · 剩余 ${sts(r)}`):T(`Full (${r.cap} of ${r.cap}) · waitlist open until ${t(r.meet-IMM)}`,`已满（${r.cap}/${r.cap}）· 候补开放至 ${t(r.meet-IMM)}`)}</dd><dt>${T("Free","免费")}</dt><dd>${T("Van, guide, entry, food tasting, insurance","面包车、导游、门票、试吃、保险")}</dd><dt>${T("Optional","自费")}</dt><dd>${T("Souvenirs · costume photo 550 THB","纪念品 · 泰服拍照 550 泰铢")}</dd><dt>${T("Paying","付款")}</dt><dd>${T("Bring some Thai baht cash. Most stalls take Thai QR, and some shops accept Alipay or WeChat Pay. Your guide will show you where.","请带一些泰铢现金。大多数摊位可用泰国二维码付款，部分商店接受支付宝或微信支付，导游会告诉您哪里可以使用。")}</dd></dl>
+<form id="f2"><label for="pp">${T("Your passport","您的护照")}</label><select id="pp" required><option value="">${T("Choose a country","选择国家")}</option>${all.map(c=>`<option value="${c[0]}"${S.pass===c[0]?" selected":""}>${L(c)}</option>`).join("")}</select>
+<label>${T("Your checked bags","您的托运行李")}</label><p class="hint" style="margin-top:0">${T(`If you bought one ticket all the way to ${esc(dst())}, your bags usually go there by themselves.`,`如果您购买的是到${esc(dst())}的联程机票，行李通常会直挂到目的地。`)}</p>
+<div class="opts">${[["yes",T("They go straight to "+esc(dst()),"直挂到"+esc(dst()))],["none",T("I have no checked bags","我没有托运行李")],["no",T("I must collect them in Bangkok","我需要在曼谷提取行李")]].map(([v,l])=>`<button type="button" data-b="${v}" aria-pressed="${S.bags===v}">${l}</button>`).join("")}</div><div id="bagnote"></div>
+<label for="em">${T("Email","电子邮箱")}</label><input id="em" type="email" required value="${esc(S.email)}" placeholder="you@example.com">
+<label class="chk"><input type="checkbox" required> ${T("I agree to the terms and safety rules","我同意条款和安全规定")}</label>
+<label class="chk"><input type="checkbox"> ${T("Send me a gift for my next visit to Thailand (optional)","下次来泰国时给我发送礼物（可选）")}</label>
+<button class="go" type="submit">${sts(r)?T("Book for free →","免费预订 →"):T("Join the waitlist →","加入候补 →")}</button></form>`}
+function stay(){
+ if(S.why==="bags"){const alt=R.filter(x=>!x.inside&&x.id!==S.route&&ok(x)&&bagFit(x)),r1ok=ok(R[0]);
+  return `<h2>${T("This tour doesn't fit with your bags","提取行李后赶不上此行程")}</h2><div class="box">${L(S.msg)}</div>
+${alt.length?`<h3>${T("These tours still fit","以下行程仍来得及")}</h3>`+alt.map(x=>`<button class="go" data-go="${x.id}">${nm(x)} · ${t(x.s)}–${t(x.e)} →</button>`).join(""):""}
+${r1ok?`<h3>${T("Or join Thai Culture Anytime","或参加泰国文化随时体验")}</h3><div class="box">${T("It's free and inside the airport. After you collect your bags:<br>1. Check in again for your next flight (counters usually open about 3 hours before departure)<br>2. Go through security and passport control<br>3. Follow the Thai Culture signs<br>Open daily 08:00–12:00 and 16:00–20:00.","免费，位于机场内。提取行李后：<br>1. 为下一班航班重新办理值机（柜台通常在起飞前约 3 小时开放）<br>2. 通过安检和出境检查<br>3. 跟随 Thai Culture 指示牌前往<br>每天 08:00–12:00 及 16:00–20:00 开放。")}</div><button class="${alt.length?"sec":"go"}" data-go="1">${T("See Thai Culture Anytime →","查看泰国文化随时体验 →")}</button>`:""}
+${!alt.length&&!r1ok?`<p>${T("Not enough time today. Have a safe flight!","今天时间不够。祝您旅途平安！")}</p>`:""}
+<button class="sec" id="bk">${T("Back to all places","返回所有地点")}</button>`}
+ return `<h2>${T("Let's keep you inside the airport","今天建议您留在机场内")}</h2><div class="box">${L(S.msg)}</div><p>${T("Thai Culture Anytime is inside the airport and free for every passport. Open daily 08:00–12:00 and 16:00–20:00.","泰国文化随时体验位于机场内，所有护照均可免费参加。每天 08:00–12:00 及 16:00–20:00 开放。")}</p>${ok(R[0])?`<button class="go" data-go="1">${T("See Thai Culture Anytime →","查看泰国文化随时体验 →")}</button>`:""}<button class="sec" id="bk">${T("Back to all places","返回所有地点")}</button>`}
+function done(){const r=R.find(x=>x.id===S.route),wait=r.inside?[S.craft,...(S.cos?["costume"]:[])].every(isFull):!sts(r);
+ return done0()+`<div class="endbtns"><button class="sec" id="cx">${wait?T("Leave the waitlist","退出候补"):T("Cancel booking","取消预订")}</button></div>`}
+function done0(){const r=R.find(x=>x.id===S.route);
+ const wl=(c)=>`<div class="box"><b>${T("How the waitlist works","候补规则")}</b><br>✉️ ${T(`If a place opens, we'll email <b>${esc(S.email)}</b> right away.`,`如有空位，我们会立即发邮件至 <b>${esc(S.email)}</b>。`)}<br>⏱ ${T("Tap Confirm in that email within 15 minutes, or the place goes to the next person.","请在 15 分钟内点击邮件中的“确认”，否则名额将给下一位。")}<br>🕒 ${T(`The waitlist closes at ${t(c)}.`,`候补将于 ${t(c)} 截止。`)}</div>`;
+ if(r.inside){const o=r1(),n=k=>{const x=r.stops.find(y=>y[0]===k);return T(x[1],x[2])},picks=[S.craft,...(S.cos?["costume"]:[])],okp=picks.filter(k=>!isFull(k)),wt=picks.filter(isFull);
+  const come=o.open?T("Come any time now","现在随时可来"):T(`Come any time from ${t(o.at)}`,`${t(o.at)} 起随时可来`);
+  return `<h2>${okp.length?T("Your place is saved!","名额已预留！"):T("You're in the queue","您已排队")}</h2><div class="sum">${come}<b>${T("until","至")} ${t(lastIn())}</b>${T("Transfer area · follow the Thai Culture signs · show this screen at the counter","转机区 · 跟随 Thai Culture 指示牌 · 在柜台出示此页面")}</div>
+${okp.length?`<div class="box"><b>${T("Saved for you","已为您预留")}</b>${okp.map(k=>`<div class="picked"><img src="photos/${k}.jpg" alt=""><span><b>${n(k)}</b><small class="st">✓ ${k==="costume"?T("Added · pay 550 THB at the counter","已加购 · 在柜台支付 550 泰铢"):T("Place saved","名额已预留")}</small></span></div>`).join("")}</div>`:""}
+${wt.length?`<div class="box"><b>${T("In the queue","排队中")}</b>${wt.map(k=>`<div class="picked"><img src="photos/${k}.jpg" alt=""><span><b>${n(k)}</b><small class="wq">⏳ ${T("You're #"+qpos(k)+" · about "+qpos(k)*5+" min","第 "+qpos(k)+" 位 · 约 "+qpos(k)*5+" 分钟")}</small></span></div>`).join("")}</div><div class="box"><b>${T("How the queue works","排队规则")}</b><br>✉️ ${T(`When it's your turn, we'll email <b>${esc(S.email)}</b>.`,`轮到您时，我们会发邮件至 <b>${esc(S.email)}</b>。`)}<br>⏱ ${T("Come to the table within 10 minutes, or your place goes to the next person.","请在 10 分钟内到场，否则名额将给下一位。")}<br>🕒 ${T(`The queue closes at ${t(lastIn())}.`,`排队于 ${t(lastIn())} 截止。`)}</div>`:""}
+${S.gift1?`<div class="box"><b>${T("After your visit","体验结束后")}</b><br>${T("We'll email you a gift for your next visit to Thailand.","我们会通过邮件发送下次来泰国的礼物。")}</div>`:""}<p class="hint">${T("Details sent to","详情已发送至")} ${esc(S.email)}.</p>`}
+ if(!sts(r))return `<h2>${T("You're on the waitlist","您已加入候补")}</h2><div class="sum">${T("You're","您是")}<b>#2</b>${T("on the waitlist","候补位")}</div><div class="picked" style="background:var(--tint)"><img src="photos/${r.stops[0][0]}.jpg" alt=""><span><b>${nm(r)}</b><small class="wq">⏳ ${t(r.s)}–${t(r.e)} · ${L(r.place)}</small></span></div>${wl(r.meet-IMM)}<p class="hint">${T("Either way, we'll email you a gift for your next visit.","无论是否成行，我们都会通过邮件发送下次来访的礼物。")}</p>`;
+ return `<h2>${T("You're booked!","预订成功！")}</h2><div class="sum">${T("Meet at","集合时间")}<b>${t(r.meet)}</b>${T(`Arrivals hall · ${nm(r)} · back at the airport ${t(r.e)}`,`入境大厅 · ${nm(r)} · ${t(r.e)} 返回机场`)}</div>
+<div class="box"><b>${T("Your tour","您的行程")}</b><div class="picked"><img src="photos/${r.stops[0][0]}.jpg" alt=""><span><b>${nm(r)}</b><small class="st">✓ ${t(r.s)}–${t(r.e)} · ${L(r.place)}</small></span></div></div>
+<div class="box"><b>${T("Before you go","出发前")}</b><br>✓ ${T("Fill in your TDAC at tdac.immigration.go.th","在 tdac.immigration.go.th 填写泰国数字入境卡 (TDAC)")}<br>✓ ${T("Bring your passport and next boarding pass","携带护照和下一程登机牌")}<br>✓ ${T("Bring some Thai baht cash for shopping","带一些泰铢现金用于购物")}${S.bags==="no"?"<br>✓ "+T(`Collect your bags and leave them at the airport luggage storage (paid by you). If you're late, your guide waits until ${t(r.s)}`,`提取行李并寄存在机场行李寄存处（费用自理）。如晚到，导游会等到 ${t(r.s)}`):""}</div>
+<div class="box"><b>${T("After your tour","行程结束后")}</b><br>${T("We'll email you a gift for your next visit to Thailand. Just show the QR in that email when you come back.","我们会通过邮件发送下次来泰国的礼物。再次来泰国时，出示邮件中的二维码即可。")}</div><p class="hint">${T("Booking details sent to","预订详情已发送至")} ${esc(S.email)}.</p>`}
+function qr(){let s=7;const c=[];for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);
+ if(f){const dx=x>13?x-14:x,dy=y>13?y-14:y;if(dx===0||dx===6||dy===0||dy===6||(dx>1&&dx<5&&dy>1&&dy<5))c.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`)}
+ else{s=s*16807%2147483647;if(s%2)c.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`)}}
+ return `<svg class="qr" viewBox="0 0 21 21" aria-label="Gift QR (sample)" fill="#1c1917">${c.join("")}</svg>`}
+function back(){
+ if(S.gift)return `<button class="ghost" id="hm">${T("← Home","← 首页")}</button><h2>${T("Sent!","已发送！")}</h2><div class="box">${T(`We've sent your Welcome Back gift QR again to <b>${esc(S.email)}</b>.`,`我们已将回访礼物二维码重新发送至 <b>${esc(S.email)}</b>。`)}</div><p class="hint">${T("Show the QR at the tourist service counter when you arrive in Thailand.","抵达泰国时，在旅客服务柜台出示二维码即可。")}</p>`;
+ return `<button class="ghost" id="hm">${T("← Home","← 首页")}</button><div class="hero">${img("temple","Thai temple")}</div><h2>${T("Can't find your gift email?","找不到礼物邮件？")}</h2><p class="lead">${T("Enter the email you used on your layover and we'll send your Welcome Back gift QR again.","输入转机时使用的邮箱，我们会重新发送回访礼物二维码。")}</p>
+<form id="f3"><label for="em3">${T("Email","电子邮箱")}</label><input id="em3" type="email" required placeholder="you@example.com" value="${esc(S.email)}"><button class="go" type="submit">${T("Send it again →","重新发送 →")}</button></form>`}
+function cancelled(){const r=R.find(x=>x.id===S.route);return `<h2>${T("Cancelled","已取消")}</h2><div class="box">${T(`<b>${nm(r)}</b> is cancelled. Your place goes to the next person on the waitlist. We've emailed a confirmation to <b>${esc(S.email)}</b>.`,`<b>${nm(r)}</b>已取消，名额将给候补的下一位。确认邮件已发送至 <b>${esc(S.email)}</b>。`)}</div><button class="go" id="more">${T("See other places →","查看其他地点 →")}</button>`}
+const V={home,results,place,stay,done,back,cancelled};
+function go(s,nohist){S.scr=s;if(!nohist)try{history.pushState({scr:s,route:S.route},"")}catch(e){}render();scrollTo(0,0)}
+try{history.replaceState({scr:"home"},"")}catch(e){}
+addEventListener("popstate",e=>{const st=e.state||{scr:"home"};if(st.route)S.route=st.route;let sc=st.scr;if(sc==="done"&&!S.booked[S.route])sc="results";if(sc==="place"&&Object.keys(S.booked).length)sc="results";st.scr=sc;go(st.scr,1)});
+function render(){$("lg").innerHTML=[["en","EN"],["zh","中文"]].map(([v,l])=>`<button type="button" data-l="${v}" aria-pressed="${S.lang===v}">${l}</button>`).join("");app.innerHTML=V[S.scr]();bind()}
+function bind(){
+ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;render()});
+ app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.route=+b.dataset.go;go("place")});
+ app.querySelectorAll(".gnav .arr").forEach(b=>b.onclick=()=>{const g=b.parentElement.previousElementSibling;g.scrollBy({left:+b.dataset.dir*g.clientWidth,behavior:"smooth"})});
+ app.querySelectorAll(".gal").forEach(g=>g.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();g.scrollBy({left:(e.key==="ArrowRight"?1:-1)*g.clientWidth,behavior:"smooth"})}});
+ const bk=$("bk");if(bk)bk.onclick=()=>go(S.scr==="results"?"home":"results");
+ const hm=$("hm");if(hm)hm.onclick=()=>{S.gift=false;go("home")};
+ app.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{S.route=+b.dataset.view;go("done")});
+ const a1=$("addr1");if(a1)a1.onclick=()=>{S.route=1;go("place")};
+ const mo=$("more");if(mo)mo.onclick=()=>go("results");
+ const cx=$("cx");if(cx)cx.onclick=()=>{if(!cx.dataset.sure){cx.dataset.sure=1;cx.textContent=T("Tap again to confirm","再点一次确认");cx.classList.add("warn");return}delete S.booked[S.route];go("cancelled")};
+ const tb=$("tb");if(tb)tb.onclick=()=>go("back");
+ const f1=$("f1");if(f1)f1.onsubmit=e=>{e.preventDefault();const v=$("fno").value.toUpperCase().replace(/\s+/g,"");if(!v){$("man").innerHTML=`<p class="hint" style="text-align:center;color:var(--red)">${T("Please enter your next flight number","请输入您的下一班航班号")}</p>`;return}S.fno=v.replace(/^([A-Z0-9]{2})/,"$1 ");
+  const k=F[v],md=$("dt");if(k){S.dest=[k.dest,k.zh];S.dep=k.dep;return go("results")}
+  if(md&&md.value){const[h,m]=md.value.split(":").map(Number);S.dest=["your next stop","下一站"];S.dep=h*60+m;if(S.dep<=S.now)S.dep+=1440;return go("results")}
+  $("man").innerHTML=`<label for="dt">${T("We couldn't find that flight. What time does it leave?","未找到该航班。航班几点起飞？")}</label><input id="dt" type="time" required>`;$("dt").focus()};
+ const bn=()=>{const n=$("bagnote");if(!n)return;const r=R.find(x=>x.id===S.route);if(S.bags!=="no"){n.innerHTML="";return}n.innerHTML=bagFit(r)?`<div class="box"><b>${T("You'll need a little extra time","需要多预留一点时间")}</b><br>${T(`Immigration and collecting your bags take about 1 h 45 min, so you'll be ready around <b>${ready()}</b>. Leave your bags at the airport luggage storage (paid by you).`,`办理入境和提取行李约需 1 小时 45 分钟，您大约 <b>${ready()}</b> 可以出来。行李可寄存在机场行李寄存处（费用自理）。`)}<br>${T(`Your guide will wait for you until <b>${t(r.s)}</b>. The van leaves on time.`,`导游会等您到 <b>${t(r.s)}</b>，面包车准时出发。`)}<br><b style="color:var(--ok)">✓ ${T("This tour still fits your time.","此行程仍在您的时间范围内。")}</b></div>`:`<div class="box"><b>${T("Not enough time with bags","提取行李后时间不够")}</b><br>${T(`Immigration and collecting your bags take about 1 h 45 min, so you'll be ready around <b>${ready()}</b>. This tour leaves at <b>${t(r.s)}</b>.`,`办理入境和提取行李约需 1 小时 45 分钟，您大约 <b>${ready()}</b> 才能出来，而此行程 <b>${t(r.s)}</b> 出发。`)}</div>`};
+ app.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{S.bags=b.dataset.b;app.querySelectorAll("[data-b]").forEach(x=>x.setAttribute("aria-pressed",x===b));bn()});bn();
+ const f2=$("f2");if(f2)f2.onsubmit=e=>{e.preventDefault();S.pass=$("pp").value;S.email=$("em").value;const r=R.find(x=>x.id===S.route);
+  const vr=VR.find(c=>c[0]===S.pass);if(vr){S.why="visa";S.msg=[`This tour is outside the airport, and a <b>${vr[0]}</b> passport needs a visa to enter Thailand.`,`此行程在机场外，持<b>${vr[1]}</b>护照需办理签证才能入境泰国。`];return go("stay")}
+  if(S.bags==="no"&&!bagFit(r)){S.why="bags";S.msg=[`Immigration and collecting your bags take about 1 h 45 min, so you'll be ready around <b>${ready()}</b>, but <b>${r.name}</b> leaves at <b>${t(r.s)}</b>.`,`办理入境和提取行李约需 1 小时 45 分钟，您大约 <b>${ready()}</b> 才能出来，而<b>${r.zh}</b> <b>${t(r.s)}</b> 出发。`];return go("stay")}
+  S.booked[S.route]=1;go("done")};
+ const f4=$("f4");if(f4)f4.onsubmit=e=>{e.preventDefault();S.pass=$("pp1").value;S.email=$("em").value;S.gift1=$("g1").checked;const c=f4.querySelector("[name=craft]:checked");S.craft=c?c.value:"";S.cos=!!f4.querySelector("[name=cos]:checked");S.booked[S.route]=1;go("done")};
+ app.querySelectorAll("form").forEach(f=>{const b=f.querySelector("[type=submit]");if(b)b.onclick=e=>{e.preventDefault();if(f.reportValidity()&&f.onsubmit)f.onsubmit({preventDefault(){}})}});
+ const f3=$("f3");if(f3)f3.onsubmit=e=>{e.preventDefault();S.email=$("em3").value;S.gift=true;render()};
+}
+render();
+}
+</script>
+
+</body>
+</html>
